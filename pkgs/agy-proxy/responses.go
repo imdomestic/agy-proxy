@@ -79,7 +79,7 @@ func (p *proxy) responsesRoute(w http.ResponseWriter, r *http.Request) {
 	if input.Stream {
 		action = "streamGenerateContent"
 	}
-	response, err := p.call(r.Context(), account, action, envelope, credential.AccessToken, input.Model)
+	response, err := p.call(r.Context(), account, action, envelope, credential.AccessToken, project, input.Model)
 	if err != nil {
 		writeUpstreamFailure(w, err, true)
 		return

@@ -122,6 +122,17 @@ go vet ./...
 
 Default tests use synthetic fixtures and local test servers; they do not access live OAuth credentials or require provider access. A separately gated live test requires explicit environment variables, makes real generation calls, and consumes account quota. Leave those variables unset for offline testing; see [tests](docs/agy-proxy.md#tests).
 
+The current observed consumer profile is CLI **1.5.22** (macOS arm64). The
+[compatibility investigation](docs/protocol-1.5.22.md) records release sources, artifact hashes,
+mock-only observations, and limitations. An optional Python 3/macOS `sandbox-exec` probe exercises
+an explicitly supplied official CLI against synthetic local responses without real credentials:
+
+```sh
+python3 scripts/probe-cli.py --agy /path/to/official/antigravity
+```
+
+It does not prove live model availability, provider acceptance, or account safety.
+
 ## Source provenance
 
 This repository starts from a clean source snapshot extracted from `nix-config` commit `b812918269676e40563081520ee075eb9000de46`. Earlier development history remains in the original repository and is not imported here. The Go sources and `default.nix` remain under `pkgs/agy-proxy/`; the standalone flake is at the repository root and the NixOS module is `nixos/agy-proxy.nix`. Deployment-specific documentation is intentionally not included.

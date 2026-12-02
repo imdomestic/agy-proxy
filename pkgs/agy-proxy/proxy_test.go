@@ -45,7 +45,7 @@ func TestNativeOpaqueChunkedForwarding(t *testing.T) {
 	sse := ": native comment\r\nid: 42\r\nevent: message\r\ndata: {\"response\":{\"candidates\":[]},\"traceId\":\"trace\",\"metadata\":{\"unknown\":1}}\r\n\r\n"
 	p := testProxy(t, func(w http.ResponseWriter, r *http.Request) {
 		got, _ := io.ReadAll(r.Body)
-		if string(got) != body || r.Header.Get("Authorization") != "Bearer google-private" || r.Header.Get("User-Agent") != "original-cli" {
+		if string(got) != body || r.Header.Get("Authorization") != "Bearer google-private" || r.Header.Get("User-Agent") != "original-cli" || r.Header.Get("X-Goog-User-Project") != "native-project" {
 			t.Error("native request was mutated")
 		}
 		if r.URL.RequestURI() != "/v1internal:streamGenerateContent?alt=sse" {
@@ -65,6 +65,7 @@ func TestNativeOpaqueChunkedForwarding(t *testing.T) {
 	r.Header.Set("Authorization", "Bearer google-private")
 	r.Header.Set("X-Agy-Proxy-Key", testKey)
 	r.Header.Set("User-Agent", "original-cli")
+	r.Header.Set("X-Goog-User-Project", "native-project")
 	r.Header.Set("X-Forwarded-For", "private-client")
 	r.Header.Set("Forwarded", "private-client")
 	r.Header.Set("Idempotency-Key", "do-not-replay")
@@ -222,9 +223,15 @@ func TestDiscoveryAndProjectIsolation(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
 		case "/v1internal:loadCodeAssist":
+			if r.Header.Get("X-Goog-User-Project") != "" {
+				t.Error("unknown project was sent before discovery")
+			}
 			projects.Add(1)
 			_, _ = io.WriteString(w, `{"cloudaicompanionProject":"private-project"}`)
 		case "/v1internal:fetchAvailableModels":
+			if r.Header.Get("X-Goog-User-Project") != "private-project" {
+				t.Error("discovered project was not used for the catalog")
+			}
 			_, _ = io.WriteString(w, `{"models":{"gemini-new-medium":{"displayName":"New","maxTokens":1048576,"maxOutputTokens":262144},"gemini-new-high":{"displayName":"New high"},"claude-unverified":{"displayName":"Not Gemini"}}}`)
 		default:
 			t.Error("unexpected control request")

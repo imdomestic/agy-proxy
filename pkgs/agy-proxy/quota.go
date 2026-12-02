@@ -49,7 +49,7 @@ func (p *proxy) quotaOf(ctx context.Context, a *account) (json.RawMessage, error
 		return nil, err
 	}
 	body, _ := json.Marshal(map[string]string{"project": project})
-	resp, err := p.call(ctx, a, "retrieveUserQuotaSummary", body, c.AccessToken)
+	resp, err := p.call(ctx, a, "retrieveUserQuotaSummary", body, c.AccessToken, project)
 	if err != nil {
 		return nil, errors.New("quota transport failed")
 	}

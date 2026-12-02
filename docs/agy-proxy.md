@@ -279,7 +279,16 @@ The native relay allowlists POST methods under `/v1internal:`: `loadCodeAssist`,
 
 Native requests supply their own Google Bearer token; the relay does not inject credentials from the account pool. If a proxy key is configured, native callers additionally need `X-Agy-Proxy-Key`. It preserves body bytes, native User-Agent, Google authorization, and SSE data while rewriting transport headers and removing selected proxy/forwarding/idempotency headers. The production origin is fixed to `https://daily-cloudcode-pa.googleapis.com`, is not caller-selectable, and redirects are not followed. This is not a general-purpose HTTP proxy.
 
-The default adapted User-Agent reflects an observed Antigravity CLI 1.5.9 consumer profile from November 2026. That observation is version/platform-specific, not a specification of all desktop or enterprise clients. `CLOUD_CODE_URL` overrides the observed Cloud Code endpoint; the separate `AGY_LLM_GATEWAY_URL` integration changes other client behavior and is not interchangeable.
+The default adapted User-Agent reflects the Antigravity CLI **1.5.22**, macOS arm64 consumer profile
+observed against an offline mock on 2026-12-03. Account-backed calls also send `X-Goog-User-Project`
+from the selected account's known project, never from a caller-supplied header. Initial project
+lookup omits it while the project is unknown; token counting does not add a new discovery step.
+The native relay preserves the native caller's project header instead. The observation is
+version/platform-specific, not a specification of all desktop or enterprise clients. See the
+[evidence, reproduction tool, and release analysis](protocol-1.5.22.md), including the limits of
+mock testing and why Developer API `max` support is not copied to the subscription adapter.
+`CLOUD_CODE_URL` overrides the observed Cloud Code endpoint; the separate `AGY_LLM_GATEWAY_URL`
+integration changes other client behavior and is not interchangeable.
 
 An observed generation envelope has this shape:
 
@@ -319,6 +328,10 @@ go vet ./...
 ```
 
 Default tests use synthetic credentials and local HTTP servers. They cover native body fidelity, authentication, fixed routes, credential/header handling, tool/signature/schema replay, multiple candidates and SSE framing, EOF/cancellation, no automatic generation replay, Responses encryption/tamper checks, media limits, and contents-only counting. They do not require live provider credentials.
+The retained CLI 1.5.22 metadata fixture also pins the observed UA/build and envelope. Cross-route
+regressions check trusted project headers and preserve suspension, billing action-link, ordinary
+403, 401, and 429 errors without replay/failover. Optional official-CLI mock probing is documented
+[separately](protocol-1.5.22.md); it is not a live entitlement or compatibility test.
 
 The live Chat test is explicitly opt-in and consumes quota. Supply a trusted HTTPS Gemini base URL and a private proxy-key file only if you intend real generation calls:
 

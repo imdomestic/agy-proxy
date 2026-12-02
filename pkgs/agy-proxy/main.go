@@ -28,7 +28,7 @@ func run() error {
 	oauthFile := flag.String("oauth-client-file", "", "private runtime OAuth client configuration, required for independent refresh")
 	keychain := flag.Bool("keychain", false, "enable Gemini API using the native macOS gemini/antigravity keychain")
 	refreshAgy := flag.String("refresh-with-agy", "", "optional absolute agy path; refresh expired keychain credentials with agy models")
-	ua := flag.String("user-agent", defaultUserAgent, "Gemini upstream UA; default is the observed CLI 1.5.9 profile")
+	ua := flag.String("user-agent", defaultUserAgent, "Gemini upstream UA; default is the observed CLI 1.5.22 profile")
 	maxBody := flag.Int64("max-body-bytes", 64<<20, "maximum request and non-streaming response bytes")
 	flag.Parse()
 	if flag.NArg() != 0 {

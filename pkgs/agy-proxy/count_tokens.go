@@ -80,7 +80,7 @@ func (p *proxy) countTokens(w http.ResponseWriter, r *http.Request, model string
 		writeError(w, 503, errCredentials.Error())
 		return
 	}
-	response, err := p.call(ctx, account, "countTokens", body, credential.AccessToken, model)
+	response, err := p.call(ctx, account, "countTokens", body, credential.AccessToken, credential.Project, model)
 	if err != nil {
 		writeUpstreamFailure(w, err, false)
 		return

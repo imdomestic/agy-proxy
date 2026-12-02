@@ -1,0 +1,112 @@
+{
+  "binary_sha256": "3c7890dbe3ecd9311ff89a0b68d82acc3438d4cdd1990e5c178b412e5ed0f90d",
+  "cli_version": "1.5.22",
+  "generation_succeeded": true,
+  "mock_only": true,
+  "requests": {
+    "/v1internal:fetchAdminControls": {
+      "body_keys": [
+        "project"
+      ],
+      "quota_project": "offline-project",
+      "synthetic_bearer": true,
+      "user_agent": "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
+    },
+    "/v1internal:fetchAvailableModels": {
+      "body_keys": [
+        "project"
+      ],
+      "quota_project": "offline-project",
+      "synthetic_bearer": true,
+      "user_agent": "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
+    },
+    "/v1internal:fetchUserInfo": {
+      "body_keys": [
+        "project"
+      ],
+      "quota_project": "offline-project",
+      "synthetic_bearer": true,
+      "user_agent": "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
+    },
+    "/v1internal:listExperiments": {
+      "body_keys": [
+        "project"
+      ],
+      "quota_project": "offline-project",
+      "synthetic_bearer": true,
+      "user_agent": "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
+    },
+    "/v1internal:loadCodeAssist": {
+      "body": {
+        "cloudaicompanionProject": "offline-project",
+        "metadata": {
+          "ideType": "ANTIGRAVITY"
+        }
+      },
+      "body_keys": [
+        "cloudaicompanionProject",
+        "metadata"
+      ],
+      "quota_project": "offline-project",
+      "synthetic_bearer": true,
+      "user_agent": "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
+    },
+    "/v1internal:retrieveUserQuotaSummary": {
+      "body_keys": [
+        "project"
+      ],
+      "quota_project": "offline-project",
+      "synthetic_bearer": true,
+      "user_agent": "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
+    },
+    "/v1internal:streamGenerateContent?alt=sse": {
+      "body_keys": [
+        "model",
+        "project",
+        "request",
+        "requestId",
+        "requestType",
+        "userAgent"
+      ],
+      "envelope": {
+        "model": "gemini-3.8-flash-tiered",
+        "project": "offline-project",
+        "requestType": "agent",
+        "userAgent": "antigravity"
+      },
+      "generation_config": {
+        "maxOutputTokens": 65536,
+        "thinkingConfig": {
+          "includeThoughts": true,
+          "thinkingLevel": "HIGH"
+        }
+      },
+      "quota_project": "offline-project",
+      "request_id_matches": true,
+      "request_keys": [
+        "contents",
+        "generationConfig",
+        "labels",
+        "sessionId",
+        "systemInstruction",
+        "tools"
+      ],
+      "session_id_is_negative_decimal": true,
+      "synthetic_bearer": true,
+      "user_agent": "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
+    },
+    "/v1internal:writeTrajectoryAcls": {
+      "body_keys": [
+        "trajectoryId"
+      ],
+      "quota_project": "offline-project",
+      "synthetic_bearer": true,
+      "user_agent": "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
+    }
+  },
+  "usage_command": [
+    "usage",
+    "--json"
+  ],
+  "usage_succeeded": true
+}

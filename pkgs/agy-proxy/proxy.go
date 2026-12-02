@@ -21,7 +21,7 @@ import (
 )
 
 // Observed protocol profile and limitations: docs/agy-proxy.md.
-const defaultUserAgent = "antigravity/cli/1.5.9 (aidev_client; os_type=darwin; arch=arm64; cl=1021519450; auth_method=consumer)"
+const defaultUserAgent = "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
 
 var nativeMethods = map[string]bool{
 	"loadCodeAssist": true, "fetchAvailableModels": true,
@@ -219,7 +219,7 @@ func readBody(w http.ResponseWriter, r *http.Request, limit int64) ([]byte, erro
 	return body, err
 }
 
-func (p *proxy) upstream(ctx context.Context, action string, body []byte, token string, models ...string) (*http.Response, error) {
+func (p *proxy) upstream(ctx context.Context, action string, body []byte, token, project string, models ...string) (*http.Response, error) {
 	u := *p.origin
 	u.Path = "/v1internal:" + action
 	if action == "streamGenerateContent" {
@@ -233,6 +233,10 @@ func (p *proxy) upstream(ctx context.Context, action string, body []byte, token 
 	r.Header.Set("Content-Type", "application/json")
 	r.Header.Set("Authorization", "Bearer "+token)
 	r.Header.Set("User-Agent", p.userAgent)
+	// Use the selected account's project, never a caller-supplied billing header.
+	if project != "" {
+		r.Header.Set("X-Goog-User-Project", project)
+	}
 	model := ""
 	if len(models) > 0 {
 		model = models[0]
@@ -250,7 +254,7 @@ func (p *proxy) projectFor(ctx context.Context, a *account, c credential) (strin
 	if a.identity == identity && a.project != "" && time.Since(a.projectAt) < 5*time.Minute {
 		return a.project, nil
 	}
-	resp, err := p.upstream(ctx, "loadCodeAssist", []byte(`{"metadata":{"ideType":"ANTIGRAVITY"}}`), c.AccessToken)
+	resp, err := p.upstream(ctx, "loadCodeAssist", []byte(`{"metadata":{"ideType":"ANTIGRAVITY"}}`), c.AccessToken, "")
 	if err != nil {
 		return "", errCredentials
 	}
@@ -342,7 +346,7 @@ func (p *proxy) fetchCatalog(ctx context.Context, a *account) map[string]bool {
 		return nil
 	}
 	body, _ := json.Marshal(map[string]string{"project": project})
-	resp, err := p.upstream(ctx, "fetchAvailableModels", body, c.AccessToken)
+	resp, err := p.upstream(ctx, "fetchAvailableModels", body, c.AccessToken, project)
 	if err != nil {
 		return nil
 	}
@@ -362,13 +366,13 @@ func (p *proxy) fetchCatalog(ctx context.Context, a *account) map[string]bool {
 
 // call sends a request on a's behalf, notes a 429 against a and the model, and
 // logs the call when the handler closes the response (access_log.go).
-func (p *proxy) call(ctx context.Context, a *account, action string, body []byte, token string, models ...string) (*http.Response, error) {
+func (p *proxy) call(ctx context.Context, a *account, action string, body []byte, token, project string, models ...string) (*http.Response, error) {
 	started := time.Now()
 	model := ""
 	if len(models) > 0 {
 		model = models[0]
 	}
-	resp, err := p.upstream(ctx, action, body, token, models...)
+	resp, err := p.upstream(ctx, action, body, token, project, models...)
 	if err != nil {
 		p.logCall(ctx, a, action, model, len(body), 0, nil, 0, started, err)
 		return resp, err
@@ -500,7 +504,7 @@ func (p *proxy) generate(w http.ResponseWriter, r *http.Request, model, action s
 	_ = json.Unmarshal(envelope, &outer)
 	outer["project"], _ = json.Marshal(project)
 	envelope, _ = json.Marshal(outer)
-	resp, err := p.call(r.Context(), a, action, envelope, c.AccessToken, model)
+	resp, err := p.call(r.Context(), a, action, envelope, c.AccessToken, project, model)
 	if err != nil {
 		writeUpstreamFailure(w, err, false)
 		return
@@ -564,7 +568,7 @@ func (p *proxy) models(w http.ResponseWriter, r *http.Request, model string) {
 		return
 	}
 	body, _ := json.Marshal(map[string]string{"project": project})
-	resp, err := p.call(ctx, a, "fetchAvailableModels", body, c.AccessToken)
+	resp, err := p.call(ctx, a, "fetchAvailableModels", body, c.AccessToken, project)
 	if err != nil {
 		writeError(w, 502, "model discovery transport failed")
 		return
