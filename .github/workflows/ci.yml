@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+      - name: Evaluate all supported systems
+        run: nix flake check --all-systems --no-build
+      - name: Check Nix formatting
+        run: nix fmt -- --check .
+      - name: Build and test native package
+        run: |
+          nix flake check --print-build-logs
+          nix build --print-build-logs
+      - name: Race tests and vet
+        run: |
+          nix develop -c go -C pkgs/agy-proxy test -race ./...
+          nix develop -c go -C pkgs/agy-proxy vet ./...
