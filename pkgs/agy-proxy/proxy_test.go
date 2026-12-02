@@ -229,8 +229,8 @@ func TestDiscoveryAndProjectIsolation(t *testing.T) {
 			projects.Add(1)
 			_, _ = io.WriteString(w, `{"cloudaicompanionProject":"private-project"}`)
 		case "/v1internal:fetchAvailableModels":
-			if r.Header.Get("X-Goog-User-Project") != "private-project" {
-				t.Error("discovered project was not used for the catalog")
+			if r.Header.Get("X-Goog-User-Project") != "" {
+				t.Error("Code Assist project was incorrectly used as a quota project")
 			}
 			_, _ = io.WriteString(w, `{"models":{"gemini-new-medium":{"displayName":"New","maxTokens":1048576,"maxOutputTokens":262144},"gemini-new-high":{"displayName":"New high"},"claude-unverified":{"displayName":"Not Gemini"}}}`)
 		default:

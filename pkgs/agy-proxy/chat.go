@@ -88,7 +88,7 @@ func (p *proxy) chatRoute(w http.ResponseWriter, r *http.Request) {
 	if input.Stream {
 		action = "streamGenerateContent"
 	}
-	response, err := p.call(r.Context(), account, action, envelope, credential.AccessToken, project, input.Model)
+	response, err := p.call(r.Context(), account, action, envelope, credential.AccessToken, input.Model)
 	if err != nil {
 		writeUpstreamFailure(w, err, true)
 		return
@@ -159,7 +159,7 @@ func (p *proxy) chatModels(w http.ResponseWriter, r *http.Request, model string)
 		chatError(w, 503, errCredentials.Error(), "server_error")
 		return
 	}
-	response, err := p.call(ctx, account, "fetchAvailableModels", chatRaw(map[string]string{"project": project}), credential.AccessToken, project)
+	response, err := p.call(ctx, account, "fetchAvailableModels", chatRaw(map[string]string{"project": project}), credential.AccessToken)
 	if err != nil {
 		chatError(w, 502, "model discovery transport failed", "server_error")
 		return

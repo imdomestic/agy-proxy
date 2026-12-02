@@ -22,13 +22,19 @@ func TestCLI1522ObservedProfile(t *testing.T) {
 		Version  string `json:"cli_version"`
 		Mock     bool   `json:"mock_only"`
 		Requests map[string]struct {
-			UserAgent string            `json:"user_agent"`
-			Envelope  map[string]string `json:"envelope"`
-			Config    json.RawMessage   `json:"generation_config"`
+			UserAgent    string            `json:"user_agent"`
+			QuotaProject *string           `json:"quota_project"`
+			Envelope     map[string]string `json:"envelope"`
+			Config       json.RawMessage   `json:"generation_config"`
 		} `json:"requests"`
 	}
 	if err := json.Unmarshal(data, &profile); err != nil || !profile.Mock || profile.Version != "1.5.22" {
 		t.Fatalf("invalid offline observation: %v", err)
+	}
+	for path, observed := range profile.Requests {
+		if observed.QuotaProject != nil {
+			t.Fatalf("consumer fixture must not inject a caller-owned quota project: %s", path)
+		}
 	}
 	generation := profile.Requests["/v1internal:streamGenerateContent?alt=sse"]
 	if generation.UserAgent == "" || defaultUserAgent != generation.UserAgent {
@@ -61,7 +67,7 @@ func TestCLI1522ObservedProfile(t *testing.T) {
 	}
 }
 
-func TestAdaptedProjectHeaderAcrossRoutes(t *testing.T) {
+func TestConsumerRoutesNeverSendQuotaProjectHeader(t *testing.T) {
 	for _, route := range []struct {
 		method, path, body string
 	}{
@@ -82,12 +88,12 @@ func TestAdaptedProjectHeaderAcrossRoutes(t *testing.T) {
 			var calls atomic.Int32
 			p := testProxy(t, func(w http.ResponseWriter, r *http.Request) {
 				calls.Add(1)
-				if r.Header.Get("X-Goog-User-Project") != "account-project" || r.Header.Get("User-Agent") != defaultUserAgent || r.Header.Get("Authorization") != "Bearer account-token" {
-					t.Error("upstream profile must use the selected account, not caller headers")
+				if r.Header.Get("X-Goog-User-Project") != "" || r.Header.Get("User-Agent") != defaultUserAgent || r.Header.Get("Authorization") != "Bearer account-token" {
+					t.Error("consumer requests must not infer a quota project or forward caller headers")
 				}
 				w.WriteHeader(403)
 				_, _ = io.WriteString(w, `{"error":{"status":"PERMISSION_DENIED"}}`)
-			}, fixedCredentials{credential{AccessToken: "account-token", Project: "account-project"}})
+			}, fixedCredentials{credential{AccessToken: "account-token", Project: "aicode-consumers"}})
 			p.openaiCompat = true
 			var body io.Reader = strings.NewReader(route.body)
 			contentType := "application/json"
@@ -185,18 +191,32 @@ func TestForbiddenAndRateLimitedRequestsAreNeverReplayed(t *testing.T) {
 	}
 }
 
-func TestUpstreamProjectHeaderIsExplicitAndOptional(t *testing.T) {
+func TestConsumerDiscoveryKeepsCodeAssistProjectOutOfBillingHeader(t *testing.T) {
+	var calls atomic.Int32
 	p := testProxy(t, func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
 		if r.Header.Get("X-Goog-User-Project") != "" {
-			t.Error("undiscovered project must not be inferred from an arbitrary body")
+			w.WriteHeader(403)
+			_, _ = io.WriteString(w, `{"error":{"status":"PERMISSION_DENIED","details":[{"reason":"USER_PROJECT_DENIED"}]}}`)
+			return
 		}
-		w.WriteHeader(200)
-	}, nil)
-	response, err := p.upstream(t.Context(), "loadCodeAssist", []byte(`{"project":"not-trusted-here"}`), "token", "")
-	if err != nil {
-		t.Fatal(err)
+		switch r.URL.Path {
+		case "/v1internal:loadCodeAssist":
+			_, _ = io.WriteString(w, `{"cloudaicompanionProject":"aicode-consumers"}`)
+		case "/v1internal:fetchAvailableModels":
+			var body map[string]string
+			if json.NewDecoder(r.Body).Decode(&body) != nil || body["project"] != "aicode-consumers" {
+				t.Error("the Code Assist project must still be present in the request body")
+			}
+			_, _ = io.WriteString(w, `{"models":{"gemini-test":{"displayName":"test"}}}`)
+		default:
+			t.Error("unexpected project-discovery request")
+		}
+	}, fixedCredentials{credential{AccessToken: "consumer-token"}})
+	w := request(p, "GET", "/v1beta/models", "")
+	if w.Code != 200 || calls.Load() != 2 || !strings.Contains(w.Body.String(), "models/gemini-test") {
+		t.Fatalf("consumer discovery failed: HTTP %d, %d calls: %s", w.Code, calls.Load(), w.Body.String())
 	}
-	_ = response.Body.Close()
 }
 
 func TestObservedProfileFixtureDoesNotContainPromptsOrTokens(t *testing.T) {

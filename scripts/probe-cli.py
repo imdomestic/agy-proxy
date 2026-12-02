@@ -18,7 +18,7 @@ import tempfile
 import threading
 
 MODEL = "gemini-3.8-flash-tiered"  # A mock catalog entry, not an availability claim.
-PROJECT = "offline-project"
+PROJECT = "offline-codeassist-project"
 TOKEN = "offline-synthetic-token"
 REQUEST_ID = r"agent/[0-9a-f-]{36}/[0-9]+/[0-9a-f-]{36}/[0-9]+"
 
@@ -110,7 +110,7 @@ def probe(binary, usage_via_prompt=False):
         token = state / "antigravity-oauth-token"
         token.write_text(json.dumps({"token": {
             "access_token": TOKEN, "token_type": "Bearer", "expiry": "2099-01-01T00:00:00Z",
-        }, "auth_method": "consumer", "project_id": PROJECT}))
+        }, "auth_method": "consumer"}))
         token.chmod(0o600)
         # A binary installed below the real HOME must not grant access to that HOME.
         executable = root / "agy"

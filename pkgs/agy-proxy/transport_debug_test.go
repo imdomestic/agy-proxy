@@ -139,7 +139,7 @@ func TestRealHeaderTimeoutIsDiagnosedAndNotRetried(t *testing.T) {
 	defer transport.CloseIdleConnections()
 	var logs bytes.Buffer
 	p.transportLog = log.New(&logs, "", 0)
-	_, err := p.upstream(context.Background(), "generateContent", []byte(`{"private":"never logged"}`), "private token", "private-project", "gemini-test")
+	_, err := p.upstream(context.Background(), "generateContent", []byte(`{"private":"never logged"}`), "private token", "gemini-test")
 	var failure *upstreamTransportFailure
 	if !errors.As(err, &failure) || failure.class != "response_header_timeout" || calls.Load() != 1 {
 		t.Fatalf("header timeout not observed safely: %T calls %d", err, calls.Load())
@@ -166,13 +166,13 @@ func TestReusedConnectionEOFKeepsNoReplayPolicy(t *testing.T) {
 	}, fixedCredentials{})
 	var logs bytes.Buffer
 	p.transportLog = log.New(&logs, "", 0)
-	response, err := p.upstream(context.Background(), "generateContent", []byte(`{"request":"one"}`), "private token", "private-project", "gemini-test")
+	response, err := p.upstream(context.Background(), "generateContent", []byte(`{"request":"one"}`), "private token", "gemini-test")
 	if err != nil {
 		t.Fatal(err)
 	}
 	_, _ = io.Copy(io.Discard, response.Body)
 	response.Body.Close()
-	_, err = p.upstream(context.Background(), "generateContent", []byte(`{"request":"two"}`), "private token", "private-project", "gemini-test")
+	_, err = p.upstream(context.Background(), "generateContent", []byte(`{"request":"two"}`), "private token", "gemini-test")
 	var failure *upstreamTransportFailure
 	if !errors.As(err, &failure) || (failure.class != "upstream_eof" && failure.class != "connection_reset") || calls.Load() != 2 {
 		t.Fatalf("reused generation was retried or failure hidden: %T calls %d", err, calls.Load())

@@ -101,7 +101,7 @@ func (p *proxy) mediaRoute(w http.ResponseWriter, r *http.Request) {
 	var outer map[string]json.RawMessage
 	_ = json.Unmarshal(envelope, &outer)
 	outer["project"] = chatRaw(project)
-	response, err := p.call(r.Context(), a, "generateContent", chatRaw(outer), c.AccessToken, project, input.model)
+	response, err := p.call(r.Context(), a, "generateContent", chatRaw(outer), c.AccessToken, input.model)
 	if err != nil {
 		writeUpstreamFailure(w, err, true)
 		return

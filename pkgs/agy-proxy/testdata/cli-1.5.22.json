@@ -8,7 +8,7 @@
       "body_keys": [
         "project"
       ],
-      "quota_project": "offline-project",
+      "quota_project": null,
       "synthetic_bearer": true,
       "user_agent": "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
     },
@@ -16,7 +16,7 @@
       "body_keys": [
         "project"
       ],
-      "quota_project": "offline-project",
+      "quota_project": null,
       "synthetic_bearer": true,
       "user_agent": "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
     },
@@ -24,7 +24,7 @@
       "body_keys": [
         "project"
       ],
-      "quota_project": "offline-project",
+      "quota_project": null,
       "synthetic_bearer": true,
       "user_agent": "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
     },
@@ -32,13 +32,13 @@
       "body_keys": [
         "project"
       ],
-      "quota_project": "offline-project",
+      "quota_project": null,
       "synthetic_bearer": true,
       "user_agent": "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
     },
     "/v1internal:loadCodeAssist": {
       "body": {
-        "cloudaicompanionProject": "offline-project",
+        "cloudaicompanionProject": "offline-codeassist-project",
         "metadata": {
           "ideType": "ANTIGRAVITY"
         }
@@ -47,7 +47,7 @@
         "cloudaicompanionProject",
         "metadata"
       ],
-      "quota_project": "offline-project",
+      "quota_project": null,
       "synthetic_bearer": true,
       "user_agent": "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
     },
@@ -55,7 +55,7 @@
       "body_keys": [
         "project"
       ],
-      "quota_project": "offline-project",
+      "quota_project": null,
       "synthetic_bearer": true,
       "user_agent": "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
     },
@@ -70,7 +70,7 @@
       ],
       "envelope": {
         "model": "gemini-3.8-flash-tiered",
-        "project": "offline-project",
+        "project": "offline-codeassist-project",
         "requestType": "agent",
         "userAgent": "antigravity"
       },
@@ -81,7 +81,7 @@
           "thinkingLevel": "HIGH"
         }
       },
-      "quota_project": "offline-project",
+      "quota_project": null,
       "request_id_matches": true,
       "request_keys": [
         "contents",
@@ -91,7 +91,7 @@
         "systemInstruction",
         "tools"
       ],
-      "session_id_is_negative_decimal": true,
+      "session_id_is_negative_decimal": false,
       "synthetic_bearer": true,
       "user_agent": "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
     },
@@ -99,7 +99,7 @@
       "body_keys": [
         "trajectoryId"
       ],
-      "quota_project": "offline-project",
+      "quota_project": null,
       "synthetic_bearer": true,
       "user_agent": "antigravity/cli/1.5.22 (aidev_client; os_type=darwin; arch=arm64; cl=1034017464; auth_method=consumer)"
     }
